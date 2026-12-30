@@ -1,1 +1,418 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance</title>
+<style>
+:root {
+  --bg:#f3f3f3; --panel:#fff; --ink:#202020;
+  --muted:#858585; --line:#e5e5e5; --dark:#252525;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  background:var(--dark);color:white;padding:24px 5%;
+  display:flex;justify-content:space-between;align-items:center;
+}
+header h1 {font-size:19px;letter-spacing:2px;margin:0}
+header small {color:#bbb;letter-spacing:2px}
+nav {
+  background:#fff;padding:0 5%;display:flex;gap:8px;
+  border-bottom:1px solid var(--line);overflow-x:auto;
+}
+nav button {
+  border:0;background:none;padding:18px 15px;
+  color:var(--muted);font-size:13px;cursor:pointer;
+  white-space:nowrap;border-bottom:2px solid transparent;
+}
+nav button.active {color:#222;border-bottom-color:#222;font-weight:700}
+main {max-width:1150px;margin:35px auto;padding:0 22px}
+.page {display:none}
+.page.active {display:block}
+.heading {
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:15px;margin-bottom:25px;
+}
+h2 {font-size:25px;margin:0 0 7px}
+.sub {color:var(--muted);font-size:13px}
+.cards {display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.card,.panel {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:22px;
+}
+.card small,.eyebrow {color:var(--muted);font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.amount {font-size:29px;font-weight:650;margin-top:13px;letter-spacing:-1px}
+.panel {margin-bottom:18px}
+.panel h3 {font-size:16px;margin:0 0 18px}
+.grid-two {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+button.primary {
+  background:var(--dark);color:white;border:0;padding:12px 17px;
+  border-radius:6px;cursor:pointer;font-weight:600;
+}
+button.secondary {
+  background:white;color:#333;border:1px solid var(--line);
+  padding:10px 14px;border-radius:6px;cursor:pointer;
+}
+button.danger {color:#777;background:white;border:1px solid var(--line);padding:8px;border-radius:5px;cursor:pointer}
+input,select {
+  width:100%;padding:12px;border:1px solid #ddd;
+  border-radius:6px;background:white;font-size:14px;color:#222;
+}
+label {display:block;font-size:12px;color:#666;margin-bottom:7px}
+.field {margin-bottom:14px}
+form {margin-top:15px}
+table {width:100%;border-collapse:collapse;font-size:13px}
+th {text-align:left;color:#888;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+th,td {padding:13px 9px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child {text-align:right}
+.empty {color:#888;font-size:13px;padding:18px 0}
+.progress {height:7px;background:#ededed;border-radius:10px;overflow:hidden;margin-top:10px}
+.progress span {display:block;height:100%;background:#555;border-radius:10px}
+.budget-row {padding:14px 0;border-bottom:1px solid var(--line)}
+.budget-top {display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.budget-top strong {font-weight:650}
+.budget-input {max-width:125px;padding:7px}
+.goal-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.goal-card {background:white;border:1px solid var(--line);border-radius:10px;padding:22px}
+.goal-card h3 {margin:0;font-size:17px}
+.gauge {width:100%;max-width:310px;display:block;margin:8px auto 0}
+.goal-number {font-size:28px;font-weight:650;text-align:center;margin-top:-5px}
+.goal-meta {display:flex;justify-content:space-between;color:#777;font-size:12px;margin-top:17px}
+.goal-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.goal-actions button {flex:1}
+.month-picker {max-width:175px}
+.notice {font-size:12px;color:#777;line-height:1.6}
+@media(max-width:700px) {
+ main {margin:23px auto;padding:0 14px}
+ .cards {grid-template-columns:1fr 1fr}
+ .grid-two {grid-template-columns:1fr}
+ .card {padding:17px}
+ .amount {font-size:23px}
+ header {padding:20px}
+}
+@media(max-width:390px) {.cards {grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>PERSONAL FINANCE</h1>
+    <small>YOUR MONEY. YOUR PLAN.</small>
+  </div>
+  <div style="font-size:12px;color:#bbb">PRIVATE DASHBOARD</div>
+</header>
+
+<nav>
+  <button class="active" data-page="dashboard">Overview</button>
+  <button data-page="budget">Monthly Budget</button>
+  <button data-page="transactions">Transactions</button>
+  <button data-page="income">Income</button>
+  <button data-page="savings">Savings Goals</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="page active">
+  <div class="heading">
+    <div><h2>Overview</h2><div class="sub">Your monthly financial picture.</div></div>
+    <input class="month-picker" type="month" id="dashMonth">
+  </div>
+  <div class="cards">
+    <div class="card"><small>Monthly income</small><div class="amount" id="dashIncome">$0.00</div></div>
+    <div class="card"><small>Monthly spending</small><div class="amount" id="dashSpent">$0.00</div></div>
+    <div class="card"><small>Available after spending</small><div class="amount" id="dashAvailable">$0.00</div></div>
+  </div>
+  <div class="grid-two">
+    <div class="panel">
+      <h3>Budget progress</h3>
+      <div id="dashBudget"></div>
+    </div>
+    <div class="panel">
+      <h3>Recent transactions</h3>
+      <div id="recent"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Savings goals</h3>
+    <div id="dashGoals" class="goal-grid"></div>
+  </div>
+</section>
+
+<section id="budget" class="page">
+  <div class="heading">
+    <div><h2>Monthly Budget</h2><div class="sub">Plan how your income will be spent.</div></div>
+    <input class="month-picker" type="month" id="budgetMonth">
+  </div>
+  <div class="cards">
+    <div class="card"><small>Monthly income</small><div class="amount" id="budgetIncome">$0</div></div>
+    <div class="card"><small>Planned budget</small><div class="amount" id="budgetPlanned">$0</div></div>
+    <div class="card"><small>Unassigned income</small><div class="amount" id="budgetUnassigned">$0</div></div>
+  </div>
+  <div class="panel">
+    <h3>Budget categories</h3>
+    <div class="notice">Enter the amount you plan to spend in each category. Transactions assigned to a category will automatically update its remaining balance.</div>
+    <div id="budgetRows"></div>
+  </div>
+  <div class="panel">
+    <h3>Add a budget category</h3>
+    <form id="categoryForm">
+      <div class="field"><label>Category name</label><input id="categoryName" placeholder="Example: Clothing" required></div>
+      <button class="primary">Add category</button>
+    </form>
+  </div>
+</section>
+
+<section id="transactions" class="page">
+  <div class="heading">
+    <div><h2>Transactions</h2><div class="sub">Keep track of where your money goes.</div></div>
+    <input class="month-picker" type="month" id="transactionMonth">
+  </div>
+  <div class="panel">
+    <h3>Add a transaction</h3>
+    <form id="transactionForm">
+      <div class="grid-two">
+        <div class="field"><label>Description</label><input id="txDescription" placeholder="Example: Groceries" required></div>
+        <div class="field"><label>Amount ($)</label><input id="txAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Date</label><input id="txDate" type="date" required></div>
+        <div class="field"><label>Category</label><select id="txCategory"></select></div>
+      </div>
+      <button class="primary">Add transaction</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Transaction history</h3>
+    <div id="transactionRows"></div>
+  </div>
+</section>
+
+<section id="income" class="page">
+  <div class="heading">
+    <div><h2>Income</h2><div class="sub">Record every dollar you earn.</div></div>
+    <input class="month-picker" type="month" id="incomeMonth">
+  </div>
+  <div class="cards">
+    <div class="card"><small>Income this month</small><div class="amount" id="incomeTotal">$0</div></div>
+    <div class="card"><small>Number of deposits</small><div class="amount" id="incomeCount">0</div></div>
+  </div>
+  <div class="panel">
+    <h3>Record income</h3>
+    <form id="incomeForm">
+      <div class="grid-two">
+        <div class="field"><label>Income source</label><input id="incomeSource" placeholder="Example: Salon" required></div>
+        <div class="field"><label>Amount ($)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Date received</label><input id="incomeDate" type="date" required></div>
+      </div>
+      <button class="primary">Add income</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Income history</h3>
+    <div id="incomeRows"></div>
+  </div>
+</section>
+
+<section id="savings" class="page">
+  <div class="heading">
+    <div><h2>Savings Goals</h2><div class="sub">Give every goal its own destination.</div></div>
+    <button class="primary" onclick="document.getElementById('goalFormPanel').scrollIntoView({behavior:'smooth'})">+ New goal</button>
+  </div>
+  <div id="goalCards" class="goal-grid"></div>
+  <div class="panel" id="goalFormPanel" style="margin-top:22px">
+    <h3>Create a savings goal</h3>
+    <form id="goalForm">
+      <div class="grid-two">
+        <div class="field"><label>Goal title</label><input id="goalTitle" placeholder="Example: Emergency Fund" required></div>
+        <div class="field"><label>Target amount ($)</label><input id="goalTarget" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Current saved amount ($)</label><input id="goalCurrent" type="number" min="0" step="0.01" value="0" required></div>
+        <div class="field"><label>Goal ending date</label><input id="goalDate" type="date" required></div>
+      </div>
+      <button class="primary">Create goal</button>
+    </form>
+    <p class="notice">Savings goals are tracked separately from monthly spending. Adding savings here will not create an expense transaction.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => Number(n||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const today = () => {
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const monthNow = today().slice(0,7);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const defaults = ["Giving","Housing","Transportation","Food","Personal","Entertainment","Subscriptions","Other"];
+let data;
+try {
+  data=JSON.parse(localStorage.getItem("personalFinanceData"))||null;
+} catch(e) { data=null; }
+if(!data || typeof data!=="object") data={};
+data.categories=Array.isArray(data.categories)?data.categories:defaults;
+data.budgets=data.budgets||{};
+data.transactions=Array.isArray(data.transactions)?data.transactions:[];
+data.incomes=Array.isArray(data.incomes)?data.incomes:[];
+data.goals=Array.isArray(data.goals)?data.goals:[];
+function save(){localStorage.setItem("personalFinanceData",JSON.stringify(data));render();}
+function month(id){return $(id).value||monthNow;}
+function total(list){return list.reduce((s,x)=>s+Number(x.amount||0),0);}
+function incomes(m){return data.incomes.filter(x=>x.date.startsWith(m));}
+function transactions(m){return data.transactions.filter(x=>x.date.startsWith(m));}
+function planned(m){return data.categories.reduce((s,c)=>s+Number(data.budgets[m]?.[c]||0),0);}
+function spent(m,c){return total(transactions(m).filter(x=>x.category===c));}
+function setDefaults(){
+ ["dashMonth","budgetMonth","transactionMonth","incomeMonth"].forEach(id=>$(id).value=monthNow);
+ $("txDate").value=today();$("incomeDate").value=today();
+}
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ render();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+["dashMonth","budgetMonth","transactionMonth","incomeMonth"].forEach(id=>$(id).addEventListener("change",render));
+
+function table(rows,headers){
+ if(!rows.length)return '<div class="empty">Nothing recorded yet.</div>';
+ return `<div style="overflow-x:auto"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function renderDashboard(){
+ const m=month("dashMonth"),inc=total(incomes(m)),tx=total(transactions(m)),plan=planned(m);
+ $("dashIncome").textContent=money(inc);
+ $("dashSpent").textContent=money(tx);
+ $("dashAvailable").textContent=money(inc-tx);
+ $("dashBudget").innerHTML=data.categories.map(c=>{
+  const p=Number(data.budgets[m]?.[c]||0),s=spent(m,c),pct=p?Math.min(100,s/p*100):0;
+  return `<div class="budget-row"><div class="budget-top"><strong>${esc(c)}</strong><span>${money(s)} / ${money(p)}</span></div><div class="progress"><span style="width:${pct}%"></span></div></div>`;
+ }).join("");
+ const recent=transactions(m).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ $("recent").innerHTML=table(recent.map(x=>`<tr><td>${esc(x.description)}</td><td>${esc(x.date)}</td><td>${money(x.amount)}</td></tr>`),["Description","Date","Amount"]);
+ $("dashGoals").innerHTML=data.goals.length?data.goals.map(goalCard).join(""):'<div class="empty">Create your first savings goal to see it here.</div>';
+}
+function renderBudget(){
+ const m=month("budgetMonth"),inc=total(incomes(m)),p=planned(m);
+ $("budgetIncome").textContent=money(inc);
+ $("budgetPlanned").textContent=money(p);
+ $("budgetUnassigned").textContent=money(inc-p);
+ $("budgetRows").innerHTML=data.categories.map((c,i)=>{
+  const amount=Number(data.budgets[m]?.[c]||0),s=spent(m,c),left=amount-s;
+  return `<div class="budget-row"><div class="budget-top"><strong>${esc(c)}</strong><strong>${money(left)} remaining</strong></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px"><input class="budget-input" aria-label="${esc(c)} planned amount" type="number" min="0" step="0.01" value="${amount}" data-category="${esc(c)}"><span class="sub">${money(s)} spent of ${money(amount)}</span><button class="danger" onclick="deleteCategory(${i})">×</button></div><div class="progress"><span style="width:${amount?Math.min(100,s/amount*100):0}%"></span></div></div>`;
+ }).join("");
+ document.querySelectorAll("[data-category]").forEach(input=>input.addEventListener("change",()=>{
+  const m=month("budgetMonth"),c=input.dataset.category;
+  data.budgets[m]=data.budgets[m]||{};
+  data.budgets[m][c]=Math.max(0,Number(input.value)||0);save();
+ }));
+}
+function renderTransactions(){
+ const m=month("transactionMonth");
+ $("txCategory").innerHTML=data.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ const rows=transactions(m).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.description)}</td><td>${esc(x.category)}</td><td>${esc(x.date)}</td><td>${money(x.amount)}</td><td><button class="danger" onclick="removeItem('transactions','${x.id}')">Delete</button></td></tr>`);
+ $("transactionRows").innerHTML=table(rows,["Description","Category","Date","Amount",""]);
+}
+function renderIncome(){
+ const m=month("incomeMonth"),list=incomes(m);
+ $("incomeTotal").textContent=money(total(list));$("incomeCount").textContent=list.length;
+ const rows=list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.source)}</td><td>${esc(x.date)}</td><td>${money(x.amount)}</td><td><button class="danger" onclick="removeItem('incomes','${x.id}')">Delete</button></td></tr>`);
+ $("incomeRows").innerHTML=table(rows,["Source","Date","Amount",""]);
+}
+function gauge(g){
+ const pct=Math.min(100,Math.max(0,g.current/g.target*100));
+ const angle=-90+(pct/100*180);
+ const rad=angle*Math.PI/180;
+ const x=160+105*Math.cos(rad),y=145+105*Math.sin(rad);
+ const completed=pct>=100;
+ return `<svg class="gauge" viewBox="0 0 320 180" role="img" aria-label="${Math.round(pct)} percent saved">
+ <path d="M35 145 A125 125 0 0 1 285 145" fill="none" stroke="#e8e8e8" stroke-width="14" stroke-linecap="round"/>
+ <path d="M35 145 A125 125 0 0 1 285 145" fill="none" stroke="#555" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/>
+ <line x1="160" y1="145" x2="${x}" y2="${y}" stroke="#242424" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="160" cy="145" r="12" fill="#242424"/>
+ <circle cx="160" cy="145" r="4" fill="white"/>
+ <text x="35" y="170" fill="#888" font-size="11" text-anchor="middle">$0</text>
+ <text x="285" y="170" fill="#888" font-size="11" text-anchor="middle">${money(g.target)}</text>
+ </svg>`;
+}
+function goalCard(g){
+ const pct=Math.min(100,Math.max(0,g.current/g.target*100));
+ const done=pct>=100;
+ return `<div class="goal-card">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${esc(g.title)}</h3><span class="eyebrow">${done?"COMPLETED":Math.round(pct)+"% SAVED"}</span></div>
+ ${gauge(g)}
+ <div class="goal-number">${money(g.current)}</div>
+ <div class="sub" style="text-align:center">${done?"Goal completed!":money(Math.max(0,g.target-g.current))+" remaining"}</div>
+ <div class="goal-meta"><span>Target: ${money(g.target)}</span><span>Due: ${esc(g.date)}</span></div>
+ <div class="goal-actions">
+ <button class="primary" onclick="contribute('${g.id}')">${done?"Add more":"Add savings"}</button>
+ <button class="secondary" onclick="editGoal('${g.id}')">Edit</button>
+ <button class="secondary" onclick="removeGoal('${g.id}')">Delete</button>
+ </div></div>`;
+}
+function renderSavings(){
+ $("goalCards").innerHTML=data.goals.length?data.goals.map(goalCard).join(""):'<div class="empty">No savings goals yet. Create one below.</div>';
+}
+function render(){
+ renderDashboard();renderBudget();renderTransactions();renderIncome();renderSavings();
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+$("categoryForm").addEventListener("submit",e=>{
+ e.preventDefault();const c=$("categoryName").value.trim();
+ if(!c)return;if(data.categories.some(x=>x.toLowerCase()===c.toLowerCase()))return alert("That category already exists.");
+ data.categories.push(c);$("categoryName").value="";save();
+});
+function deleteCategory(i){
+ const c=data.categories[i];
+ if(!confirm("Delete this category? Existing transactions will remain recorded."))return;
+ data.categories.splice(i,1);save();
+}
+$("transactionForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ data.transactions.push({id:id(),description:$("txDescription").value.trim(),amount:Number($("txAmount").value),date:$("txDate").value,category:$("txCategory").value});
+ $("txDescription").value="";$("txAmount").value="";save();
+});
+$("incomeForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ data.incomes.push({id:id(),source:$("incomeSource").value.trim(),amount:Number($("incomeAmount").value),date:$("incomeDate").value});
+ $("incomeSource").value="";$("incomeAmount").value="";save();
+});
+$("goalForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ data.goals.push({id:id(),title:$("goalTitle").value.trim(),target:Number($("goalTarget").value),current:Number($("goalCurrent").value),date:$("goalDate").value});
+ $("goalForm").reset();save();
+});
+function contribute(gid){
+ const g=data.goals.find(x=>x.id===gid);if(!g)return;
+ const value=prompt("How much are you adding to "+g.title+"?");
+ if(value===null)return;
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<=0)return alert("Enter a valid amount.");
+ g.current+=n;save();
+}
+function editGoal(gid){
+ const g=data.goals.find(x=>x.id===gid);if(!g)return;
+ const title=prompt("Goal title:",g.title);if(title===null)return;
+ const target=prompt("Target amount:",g.target);if(target===null)return;
+ const current=prompt("Current saved amount:",g.current);if(current===null)return;
+ const date=prompt("Ending date (YYYY-MM-DD):",g.date);if(date===null)return;
+ if(!title.trim()||Number(target)<=0||Number(current)<0||!date)return alert("Please enter valid goal details.");
+ Object.assign(g,{title:title.trim(),target:Number(target),current:Number(current),date});save();
+}
+function removeGoal(gid){
+ if(!confirm("Delete this savings goal?"))return;
+ data.goals=data.goals.filter(g=>g.id!==gid);save();
+}
+function removeItem(list,itemId){
+ if(!confirm("Delete this record?"))return;
+ data[list]=data[list].filter(x=>x.id!==itemId);save();
+}
+setDefaults();render();
+</script>
+</body>
+</html>
+
